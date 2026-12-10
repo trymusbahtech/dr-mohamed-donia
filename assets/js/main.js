@@ -27,7 +27,7 @@
   /* reveal on scroll */
   const io = new IntersectionObserver(entries => entries.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
-  }), { threshold: .1, rootMargin: '0px 0px -30px 0px' });
+  }), { threshold: 0, rootMargin: '0px 0px 12% 0px' });
   $$('.reveal').forEach(el => io.observe(el));
 
   /* count-up */
@@ -118,6 +118,16 @@
 
   /* hero: progress dots follow the video's scenes */
   const hv = $('#heroVideo'), dots = $$('.hero__dots i');
+  /* hero autoplay safety net: some Android browsers, in-app browsers and battery saver block autoplay.
+     Force muted, retry now, then on the first touch / scroll / when the tab comes back. */
+  if (hv) {
+    hv.muted = true; hv.defaultMuted = true; hv.playsInline = true;
+    const tryPlay = () => { if (hv.paused) hv.play().catch(() => {}); };
+    tryPlay();
+    hv.addEventListener('canplay', tryPlay, { once: true });
+    ['touchstart', 'scroll', 'click'].forEach(ev => addEventListener(ev, tryPlay, { passive: true, once: true }));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) tryPlay(); });
+  }
   if (hv && dots.length) {
     const cuts = [0, 5.4, 10.2];
     hv.addEventListener('timeupdate', () => {

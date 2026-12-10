@@ -387,7 +387,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 .box .vcard small{display:none}
 
 /* reveal */
-.reveal{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0s)}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .5s var(--ease),transform .5s var(--ease);transition-delay:var(--d,0s)}
 .reveal.is-in{opacity:1;transform:none}
 .fade{animation:fade 1s var(--ease) both;animation-delay:var(--d,0s)}
 @keyframes fade{from{opacity:0;transform:translateY(18px)}}
@@ -501,6 +501,7 @@ img[src*="img/still/"]{object-position:50% 12%}
 
 /* ---- mobile polish v6 ---- */
 @media (max-width:600px){
+  .reveal{transition-delay:0s}
   .wa-float{width:48px;height:48px;bottom:16px;inset-inline-start:auto;inset-inline-end:14px}
   .wa-float svg{width:22px;height:22px}
   .footer{padding-bottom:70px}
