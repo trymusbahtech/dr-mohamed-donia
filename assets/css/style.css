@@ -455,6 +455,8 @@ ul,ol{margin:0;padding:0;list-style:none}
   .footer__bottom{flex-direction:column}
 }
 
+/* ---- people photos: keep hijab in frame ---- */
+img[src*="img/still/"]{object-position:50% 12%}
 /* ---- results v5 ---- */
 .phead__img--wide{aspect-ratio:3/2.1}
 .case-rows{display:grid;gap:14px;margin-top:10px}
