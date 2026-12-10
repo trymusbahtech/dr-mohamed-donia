@@ -364,6 +364,8 @@ ul,ol{margin:0;padding:0;list-style:none}
 .wa-float{position:fixed;bottom:22px;inset-inline-start:22px;z-index:70;width:56px;height:56px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;box-shadow:0 10px 26px -8px rgba(0,0,0,.4);transition:transform .25s}
 .wa-float:hover{transform:scale(1.07)}
 .menu-open .wa-float{display:none}
+.wa-float{transition:transform .25s,opacity .3s}
+.wa-float.is-away{opacity:0;pointer-events:none;transform:translateY(20px)}
 .player{position:fixed;inset:0;z-index:100;background:rgba(20,15,17,.88);display:grid;place-items:center;padding:20px;opacity:0;visibility:hidden;transition:.25s}
 .player.is-open{opacity:1;visibility:visible}
 .player__box{position:relative;width:min(440px,100%)}
@@ -496,6 +498,15 @@ img[src*="img/still/"]{object-position:50% 12%}
   .bagrid{grid-template-columns:1fr}
 }
 
+
+/* ---- mobile polish v6 ---- */
+@media (max-width:600px){
+  .wa-float{width:48px;height:48px;bottom:16px;inset-inline-start:auto;inset-inline-end:14px}
+  .wa-float svg{width:22px;height:22px}
+  .footer{padding-bottom:70px}
+  .pcard__img{aspect-ratio:5/4}
+  .fcard__img{aspect-ratio:5/4}
+}
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
   .reveal{opacity:1;transform:none}

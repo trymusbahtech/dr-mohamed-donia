@@ -54,6 +54,17 @@
     }));
   });
 
+  /* WhatsApp float: hide while the hero or the footer is on screen, so it never covers their buttons */
+  const wa = $('.wa-float');
+  if (wa) {
+    const seen = new Set();
+    const io2 = new IntersectionObserver(es => {
+      es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target));
+      wa.classList.toggle('is-away', seen.size > 0);
+    }, { threshold: .15 });
+    ['.hero', '.footer'].forEach(sel => { const el = $(sel); if (el) io2.observe(el); });
+  }
+
   /* before/after slider: range input drives --x */
   $$('[data-ba]').forEach(f => {
     const r = $('.ba__range', f);
@@ -78,7 +89,8 @@
     const close = () => { vid.pause(); vid.removeAttribute('src'); vid.load(); player.classList.remove('is-open'); document.body.style.overflow = ''; };
     $$('[data-video]').forEach(c => c.addEventListener('click', () => {
       vid.src = c.dataset.video; title.textContent = c.querySelector('h3')?.textContent || '';
-      player.classList.add('is-open'); document.body.style.overflow = 'hidden'; vid.play().catch(() => {});
+      player.classList.add('is-open'); document.body.style.overflow = 'hidden';
+      vid.muted = false; vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });
     }));
     $('#playerClose').addEventListener('click', close);
     player.addEventListener('click', e => { if (e.target === player) close(); });
