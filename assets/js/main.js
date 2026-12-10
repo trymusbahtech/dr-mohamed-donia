@@ -118,14 +118,38 @@
 
   /* hero: progress dots follow the video's scenes */
   const hv = $('#heroVideo'), dots = $$('.hero__dots i');
-  /* hero autoplay safety net: some Android browsers, in-app browsers and battery saver block autoplay.
-     Force muted, retry now, then on the first touch / scroll / when the tab comes back. */
+  /* hero autoplay: battery saver / some Android & in-app browsers refuse to autoplay video.
+     If the browser says no, swap the video for an animated WebP (images are never blocked),
+     so the scene moves as soon as the page loads. */
   if (hv) {
     hv.muted = true; hv.defaultMuted = true; hv.playsInline = true;
-    const tryPlay = () => { if (hv.paused) hv.play().catch(() => {}); };
+    let swapped = false;
+    const swap = () => {
+      if (swapped || !hv.paused) return;
+      swapped = true;
+      const img = new Image();
+      img.className = 'hero__anim'; img.alt = ''; img.decoding = 'async';
+      img.src = 'assets/video/hero-anim.webp';
+      img.addEventListener('load', () => {
+        hv.replaceWith(img);
+        if (dots.length) {           /* keep the progress dots in step with the loop */
+          const t0 = performance.now(), cuts = [0, 5.4, 10.2], len = 15.57;
+          setInterval(() => {
+            const s = ((performance.now() - t0) / 1000) % len;
+            let k = 0; cuts.forEach((c, i) => { if (s >= c) k = i; });
+            dots.forEach((d, i) => d.classList.toggle('is-on', i === k));
+          }, 250);
+        }
+      }, { once: true });
+    };
+    const tryPlay = () => {
+      if (swapped || !hv.paused) return;
+      const p = hv.play();
+      if (p && p.catch) p.catch(err => { if (err && err.name === 'NotAllowedError') swap(); });
+    };
     tryPlay();
-    hv.addEventListener('canplay', tryPlay, { once: true });
-    ['touchstart', 'scroll', 'click'].forEach(ev => addEventListener(ev, tryPlay, { passive: true, once: true }));
+    hv.addEventListener('canplay', () => { tryPlay(); setTimeout(swap, 1200); }, { once: true });
+    setTimeout(swap, 4000);        /* last resort: still not playing after 4s */
     document.addEventListener('visibilitychange', () => { if (!document.hidden) tryPlay(); });
   }
   if (hv && dots.length) {
